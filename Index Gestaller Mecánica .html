@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gestaller Mecánica — PWA Comercial</title>
+  <style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 10px 25px -12px rgba(15, 23, 42, 0.14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+.hidden { display: none !important; }
+.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-badge { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; flex-shrink: 0; }
+.brand-title { font-weight: 800; font-size: 16px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-2); }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-2); }
+.btn-primary { color: #fff; border-color: transparent; }
+.btn-danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+.btn-sm { padding: 6px 10px; font-size: 12px; }
+.layout { display: flex; flex: 1; min-height: 0; }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 45; }
+.sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; z-index: 50; }
+@media (max-width: 900px) {
+  .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); transition: transform .2s ease; }
+  .sidebar.open { transform: translateX(0); }
+}
+.nav-section { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 12px 10px 6px; }
+.nav-btn { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.nav-btn:hover { background: var(--surface-2); }
+.nav-btn.active { color: #fff; }
+.nav-btn.locked { opacity: 0.55; }
+.main { flex: 1; padding: 18px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.card-title { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.kpi-val { font-size: 24px; font-weight: 900; margin-top: 4px; }
+.kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: var(--surface-2); font-weight: 800; }
+input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13px; font-family: inherit; background: #fff; color: var(--text); }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.status-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+.order-card { border: 1px solid var(--border); border-left-width: 6px; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--surface); }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.modal { background: var(--surface); border-radius: 16px; max-width: 860px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.25); }
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 18px; }
+.login-card { max-width: 440px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+.alert-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; }
+.zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.zone-chip { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--surface-2); }
+.doc-lines-table { min-width: 820px; }
+.doc-lines-table input { padding: 6px 8px; font-size: 12px; }
+ :root { --accent: #1d4ed8; --accent-soft: #eff6ff; }</style>
+</head>
+<body>
+  <div id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div class="brand-badge" style="background:var(--accent);width:48px;height:48px;font-size:22px;">🔧</div>
+        <div>
+          <div style="font-size:20px;font-weight:900;">Gestaller Mecánica</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600;">División Mecánica · Acceso Comercial</div>
+        </div>
+      </div>
+      <div id="login-error" class="alert-banner hidden" style="background:#fee2e2;border-color:#ef4444;color:#991b1b;"></div>
+      <form onsubmit="handleLogin(event)">
+        <div style="margin-bottom:10px;">
+          <label class="kpi-lbl">Usuario</label>
+          <input id="login-user" autocomplete="username" required placeholder="oficina o carlos">
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="kpi-lbl">Contraseña</label>
+          <input id="login-pass" type="password" autocomplete="current-password" required placeholder="••••">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer;">
+          <input id="login-remember" type="checkbox" checked style="width:auto">
+          Mantener sesión iniciada automáticamente
+        </label>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;background:var(--accent);padding:11px;">Entrar a Gestaller Mecánica</button>
+      </form>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="quickLogin('oficina','1234')">Demo Oficina (oficina / 1234)</button>
+        <button class="btn btn-sm" onclick="quickLogin('carlos','1234')">Demo Taller (carlos / 1234)</button>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:12px;">
+        <button class="btn btn-sm" onclick="openLegalModal()">Aviso Legal & RGPD</button>
+        <button class="btn btn-sm" onclick="openOnboardingModal()">Configurar taller</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-row">
+        <button class="btn btn-sm" onclick="toggleDrawer()">☰</button>
+        <div class="brand-badge" style="background:var(--accent)">🔧</div>
+        <div>
+          <div class="brand-title" id="top-workshop-name">Talleres Mecánicos Gestaller S.L.</div>
+          <div class="brand-sub">Gestaller Mecánica · IVA fijo 21%</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="session-pill">Rol: —</span>
+        <button class="btn btn-sm btn-danger" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="toggleDrawer()"></div>
+      <aside id="sidebar" class="sidebar">
+        <div class="nav-section">Operativa División Mecánica</div>
+        <button class="nav-btn" data-tab="ordenes" onclick="navTo('ordenes')">Órdenes de Reparación</button>
+        <button class="nav-btn" data-tab="recepcion" onclick="navTo('recepcion')">Recepción Activa</button>
+        <button class="nav-btn" data-tab="agenda" onclick="navTo('agenda')">Agenda Anual</button>
+        <button class="nav-btn" data-tab="notas" onclick="navTo('notas')">Notas a Oficina <span class="pill" id="notes-count-pill">0</span></button>
+        <button class="nav-btn" data-tab="tecnico" onclick="navTo('tecnico')">Diagnosis Mecánica</button>
+
+        <div class="nav-section">Oficina (Solo Oficina)</div>
+        <button class="nav-btn" data-tab="clientes" onclick="navTo('clientes')">Cartera Clientes</button>
+        <button class="nav-btn" data-tab="referencias" onclick="navTo('referencias')">Referencias (5 letras)</button>
+        <button class="nav-btn" data-tab="documentos" onclick="navTo('documentos')">Presupuestos y Facturas</button>
+        <button class="nav-btn" data-tab="operarios" onclick="navTo('operarios')">Operarios y Usuarios</button>
+        <button class="nav-btn" data-tab="produccion" onclick="navTo('produccion')">Producción y Productividad</button>
+        <button class="nav-btn" data-tab="config" onclick="navTo('config')">Datos del Taller & Backup</button>
+      </aside>
+
+      <main class="main">
+        <div id="office-alert-banner" class="alert-banner hidden">
+          <span id="office-alert-text"></span>
+          <button class="btn btn-sm" onclick="navTo('notas')">Ver notas</button>
+        </div>
+        <div id="view-container"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="modal-title" style="margin:0;font-size:18px;font-weight:900;"></h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <iframe id="print-frame" style="position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;"></iframe>
+
+  <script>
+    const APP_MODE = "mecanica";
+    const APP_NAME = "Gestaller Mec\u00e1nica";
+    const STORAGE_KEY = "gestaller_mech_v1";
+    const SESSION_KEY = STORAGE_KEY + "_session";
+    const VAT_RATE = 0.21;
+
+    const STATUS_META = {
+      "Recepcionado": { color: "#64748b", bg: "#f1f5f9" },
+      "En reparación": { color: "#2563eb", bg: "#dbeafe" },
+      "Esperando recambio": { color: "#d97706", bg: "#fef3c7" },
+      "Pintura / Secado": { color: "#7c3aed", bg: "#ede9fe" },
+      "Pruebas / Control calidad": { color: "#0891b2", bg: "#cffafe" },
+      "Listo para entrega": { color: "#059669", bg: "#d1fae5" },
+      "Entregado": { color: "#15803d", bg: "#dcfce7" }
+    };
+
+    const BODY_ZONES = [
+      "Paragolpes delantero", "Capó", "Aleta delantera izq.", "Aleta delantera der.",
+      "Puerta delantera izq.", "Puerta delantera der.", "Puerta trasera izq.", "Puerta trasera der.",
+      "Aleta trasera / Costado izq.", "Aleta trasera / Costado der.", "Techo", "Portón / Maletero",
+      "Paragolpes trasero", "Faros / Pilotos", "Retrovisores", "Luna / Cristales"
+    ];
+
+    const DEFAULT_DB = {
+      workshop: {
+        name: "Talleres Mec\u00e1nicos Gestaller S.L.",
+        cif: "B87654321",
+        address: "Pol. Ind. Los Ángeles, Calle Torneros 14, 28906 Getafe, Madrid",
+        phone: "910 000 000",
+        email: "administracion@gestaller.es",
+        footerNote: "Presupuesto válido 15 días. IVA 21% incluido en totales. Garantía legal conforme normativa vigente."
+      },
+      users: [
+        { id: "u-oficina", username: "oficina", password: "1234", role: "oficina", name: "Administración Oficina", operatorId: null },
+        { id: "u-carlos", username: "carlos", password: "1234", role: "taller", name: "Carlos Mendoza", operatorId: "op-1" },
+        { id: "u-laura", username: "laura", password: "1234", role: "taller", name: "Laura Jiménez", operatorId: "op-2" }
+      ],
+      operators: [
+        { id: "op-1", code: "OP01", name: "Carlos Mendoza", specialty: "Mec\u00e1nica general y diagnosis", targetRate: 48, active: true },
+        { id: "op-2", code: "OP02", name: "Laura Jiménez", specialty: "Distribuci\u00f3n y climatizaci\u00f3n", targetRate: 46, active: true }
+      ],
+      clients: [
+        { id: "c-1", name: "Javier Ruiz", nif: "12345678A", phone: "600 111 222", plate: "4821KLM", vehicle: "Dacia Duster 1.0 LPG", km: 64200 }
+      ],
+      references: [
+        { brand: "BOSCH", ref: "0986494", desc: "Juego pastillas freno delanteras", price: 62.0, laborHours: 1.2 },
+        { brand: "VALEO", ref: "828010", desc: "Kit embrague completo", price: 185.0, laborHours: 4.5 },
+        { brand: "GLAS", ref: "923-M14", desc: "Aparejo HS bicapa 1L", price: 44.0, laborHours: 1.5 }
+      ],
+      orders: [
+        {
+          id: "OR-101",
+          code: "OR-101",
+          plate: "4821KLM",
+          vehicle: "Dacia Duster 1.0 LPG",
+          clientName: "Javier Ruiz",
+          km: 64200,
+          status: "En reparación",
+          operatorId: "op-1",
+          budgetedHours: 3.0,
+          workedHours: 1.5,
+          activeTimerStart: null,
+          zones: ["Paragolpes delantero"],
+          notes: "Revisión general y comprobación de funcionamiento."
+        }
+      ],
+      agenda: [
+        { id: "ag-1", date: new Date().toISOString().slice(0,10), orderId: "OR-101", plate: "4821KLM", title: "Dacia Duster 1.0 LPG", status: "En reparación" }
+      ],
+      notes: [
+        { id: "n-1", orderId: "OR-101", plate: "4821KLM", author: "Carlos Mendoza", text: "Solicito filtro aceite y arandela cárter a recambios.", createdAt: new Date().toLocaleString(), resolved: false }
+      ],
+      docs: [
+        {
+          id: "DOC-1",
+          type: "Presupuesto",
+          number: "PRE-2026-001",
+          date: new Date().toISOString().slice(0,10),
+          clientName: "Javier Ruiz",
+          plate: "4821KLM",
+          operatorId: "op-1",
+          budgetedHours: 3.0,
+          globalDiscountEur: 0,
+          lines: [
+            { brand: "BOSCH", ref: "0986494", desc: "Juego pastillas freno delanteras", qty: 1, price: 62.0, discountPct: 10 },
+            { brand: "MO", ref: "MO-MEC", desc: "Mano de obra taller", qty: 2, price: 48.0, discountPct: 0 }
+          ]
+        }
+      ]
+    };
+
+    let db = loadDb();
+    let session = null;
+    let activeTab = "ordenes";
+    let statusFilter = "ALL";
+    let editorLines = [];
+    let selectedBodyOrderId = null;
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DB);
+        return { ...structuredClone(DEFAULT_DB), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DB);
+      }
+    }
+
+    function saveDb() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      syncTopBar();
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 740;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value.trim().toLowerCase();
+      const p = document.getElementById("login-pass").value;
+      const remember = document.getElementById("login-remember").checked;
+      const user = db.users.find(x => x.username.toLowerCase() === u && x.password === p);
+      if (!user) {
+        const err = document.getElementById("login-error");
+        err.textContent = "Usuario o contraseña incorrectos.";
+        err.classList.remove("hidden");
+        return;
+      }
+      session = { userId: user.id, username: user.username, role: user.role, name: user.name, operatorId: user.operatorId };
+      if (remember) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+      enterApp();
+    }
+
+    function quickLogin(u, p) {
+      document.getElementById("login-user").value = u;
+      document.getElementById("login-pass").value = p;
+      document.getElementById("login-error").classList.add("hidden");
+      handleLogin(new Event("submit"));
+    }
+
+    function logout() {
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      syncTopBar();
+      const pendingNotes = db.notes.filter(n => !n.resolved).length;
+      if (session.role === "oficina" && pendingNotes > 0) {
+        document.getElementById("office-alert-banner").classList.remove("hidden");
+        document.getElementById("office-alert-text").textContent = `Tienes ${pendingNotes} nota(s) pendiente(s) enviada(s) desde Taller.`;
+        playChime();
+      } else {
+        document.getElementById("office-alert-banner").classList.add("hidden");
+      }
+      navTo(session.role === "taller" ? "ordenes" : activeTab);
+    }
+
+    function isOffice() { return session && session.role === "oficina"; }
+
+    function syncTopBar() {
+      document.getElementById("top-workshop-name").textContent = db.workshop.name;
+      if (session) {
+        document.getElementById("session-pill").textContent = `${session.name} · ${session.role.toUpperCase()}`;
+      }
+      const pending = db.notes.filter(n => !n.resolved).length;
+      document.getElementById("notes-count-pill").textContent = pending;
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const tab = btn.dataset.tab;
+        const officeOnly = ["clientes", "referencias", "documentos", "operarios", "produccion", "config"].includes(tab);
+        btn.classList.toggle("locked", officeOnly && !isOffice());
+        btn.classList.toggle("active", tab === activeTab);
+        btn.style.background = tab === activeTab ? "var(--accent)" : "";
+      });
+    }
+
+    function toggleDrawer() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("drawer-backdrop");
+      const open = sb.classList.toggle("open");
+      bd.classList.toggle("hidden", !open);
+    }
+
+    function navTo(tab) {
+      const officeOnly = ["clientes", "referencias", "documentos", "operarios", "produccion", "config"].includes(tab);
+      if (officeOnly && !isOffice()) {
+        alert("Acceso restringido: solo usuarios de Oficina pueden acceder a este apartado.");
+        return;
+      }
+      activeTab = tab;
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("drawer-backdrop").classList.add("hidden");
+      syncTopBar();
+      renderView();
+    }
+
+    function getOrderWorkedHours(order) {
+      let h = Number(order.workedHours || 0);
+      if (order.activeTimerStart) {
+        h += (Date.now() - order.activeTimerStart) / 3600000;
+      }
+      return Number(h.toFixed(2));
+    }
+
+    function renderView() {
+      const c = document.getElementById("view-container");
+      if (activeTab === "ordenes") return renderOrders(c);
+      if (activeTab === "recepcion") return renderReception(c);
+      if (activeTab === "agenda") return renderAgenda(c);
+      if (activeTab === "notas") return renderNotes(c);
+      if (activeTab === "tecnico") return renderTechnical(c);
+      if (activeTab === "clientes") return renderClients(c);
+      if (activeTab === "referencias") return renderReferences(c);
+      if (activeTab === "documentos") return renderDocs(c);
+      if (activeTab === "operarios") return renderOperators(c);
+      if (activeTab === "produccion") return renderProduction(c);
+      if (activeTab === "config") return renderConfig(c);
+    }
+
+    function renderOrders(c) {
+      const filtered = statusFilter === "ALL" ? db.orders : db.orders.filter(o => o.status === statusFilter);
+      const totalBudget = db.orders.reduce((s, o) => s + Number(o.budgetedHours || 0), 0);
+      const totalWorked = db.orders.reduce((s, o) => s + getOrderWorkedHours(o), 0);
+      c.innerHTML = `
+        <div class="kpis">
+          <div class="card"><div class="kpi-lbl">Órdenes activas</div><div class="kpi-val">${db.orders.length}</div></div>
+          <div class="card"><div class="kpi-lbl">Horas presupuestadas</div><div class="kpi-val">${totalBudget.toFixed(1)} h</div></div>
+          <div class="card"><div class="kpi-lbl">Horas fichadas</div><div class="kpi-val">${totalWorked.toFixed(1)} h</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <span>Órdenes de Reparación</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select style="width:auto" onchange="statusFilter=this.value;renderOrders(document.getElementById('view-container'))">
+                <option value="ALL">Todos los estados</option>
+                ${Object.keys(STATUS_META).map(st => `<option value="${st}" ${statusFilter===st?"selected":""}>${st}</option>`).join("")}
+              </select>
+              <button class="btn btn-primary" style="background:var(--accent)" onclick="openOrderModal()">+ Nueva Orden</button>
+            </div>
+          </div>
+          ${filtered.map(o => {
+            const meta = STATUS_META[o.status] || STATUS_META["Recepcionado"];
+            const op = db.operators.find(x => x.id === o.operatorId);
+            const worked = getOrderWorkedHours(o);
+            const running = Boolean(o.activeTimerStart);
+            return `
+              <div class="order-card" style="border-left-color:${meta.color}">
+                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+                  <div>
+                    <span class="status-dot" style="background:${meta.color}"></span>
+                    <strong>${o.code} · ${o.plate}</strong> — ${o.vehicle} (${o.clientName})
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <select style="width:auto;background:${meta.bg};color:${meta.color};font-weight:700" onchange="updateOrderStatus('${o.id}', this.value)">
+                      ${Object.keys(STATUS_META).map(st => `<option value="${st}" ${o.status===st?"selected":""}>${st}</option>`).join("")}
+                    </select>
+                    <button class="btn btn-sm" onclick="toggleOrderTimer('${o.id}')">${running ? "⏸ Pausar fichaje" : "▶ Iniciar fichaje"}</button>
+                    <button class="btn btn-sm" onclick="printOrderA4('${o.id}')">Imprimir A4</button>
+                    <button class="btn btn-sm" onclick="downloadOrderPdf('${o.id}')">PDF</button>
+                  </div>
+                </div>
+                <div style="margin-top:8px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap;">
+                  <span>KM: <strong>${Number(o.km||0).toLocaleString()}</strong></span>
+                  <span>Operario: <strong>${op ? op.name : "Sin asignar"}</strong></span>
+                  <span>Presupuestadas: <strong>${Number(o.budgetedHours||0).toFixed(1)} h</strong></span>
+                  <span>Fichadas: <strong>${worked.toFixed(2)} h</strong></span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = status;
+      db.agenda.forEach(a => {
+        if (a.orderId === orderId || a.plate === o.plate) a.status = status;
+      });
+      saveDb();
+      renderView();
+    }
+
+    function toggleOrderTimer(orderId) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      if (o.activeTimerStart) {
+        const elapsed = (Date.now() - o.activeTimerStart) / 3600000;
+        o.workedHours = Number((Number(o.workedHours || 0) + elapsed).toFixed(2));
+        o.activeTimerStart = null;
+      } else {
+        o.activeTimerStart = Date.now();
+      }
+      saveDb();
+      renderView();
+    }
+
+    function openOrderModal() {
+      const opOpts = db.operators.map(op => `<option value="${op.id}">${op.name}</option>`).join("");
+      openModal("Nueva Orden de Reparación", `
+        <form onsubmit="saveNewOrder(event)">
+          <div class="field-row">
+            <div><label class="kpi-lbl">Matrícula</label><input id="no-plate" required placeholder="5512ABC"></div>
+            <div><label class="kpi-lbl">Vehículo</label><input id="no-vehicle" required placeholder="Seat León 1.5 TSI"></div>
+            <div><label class="kpi-lbl">Cliente</label><input id="no-client" required placeholder="Nombre cliente"></div>
+          </div>
+          <div class="field-row">
+            <div><label class="kpi-lbl">Kilómetros</label><input id="no-km" type="number" value="0"></div>
+            <div><label class="kpi-lbl">Operario</label><select id="no-op">${opOpts}</select></div>
+            <div><label class="kpi-lbl">Horas presupuestadas</label><input id="no-budget" type="number" step="0.5" value="2.0" ${!isOffice() ? "readonly" : ""}></div>
+          </div>
+          <div style="margin-bottom:10px;"><label class="kpi-lbl">Notas</label><textarea id="no-notes" rows="2"></textarea></div>
+          <button class="btn btn-primary" style="background:var(--accent)">Crear Orden</button>
+        </form>
+      `);
+    }
+
+    function saveNewOrder(e) {
+      e.preventDefault();
+      const id = "OR-" + (100 + db.orders.length + 1);
+      const plate = document.getElementById("no-plate").value.trim().toUpperCase();
+      const vehicle = document.getElementById("no-vehicle").value.trim();
+      const clientName = document.getElementById("no-client").value.trim();
+      const km = Number(document.getElementById("no-km").value || 0);
+      const operatorId = document.getElementById("no-op").value;
+      const budgetedHours = Number(document.getElementById("no-budget").value || 0);
+      const notes = document.getElementById("no-notes").value.trim();
+      const order = { id, code: id, plate, vehicle, clientName, km, status: "Recepcionado", operatorId, budgetedHours, workedHours: 0, activeTimerStart: null, zones: [], notes };
+      db.orders.unshift(order);
+      db.agenda.push({ id: "ag-" + Date.now(), date: new Date().toISOString().slice(0,10), orderId: id, plate, title: vehicle, status: "Recepcionado" });
+      saveDb();
+      closeModal();
+      renderView();
+    }
+
+    function renderReception(c) {
+      c.innerHTML = `<div class="card"><div class="card-title">Recepción Activa y Kilómetros Sincronizados</div>
+        <div class="table-wrap"><table><thead><tr><th>Orden</th><th>Matrícula</th><th>Vehículo</th><th>Estado</th><th>KM</th><th>Acción</th></tr></thead><tbody>
+        ${db.orders.map(o => {
+          const m = STATUS_META[o.status] || STATUS_META["Recepcionado"];
+          return `<tr><td>${o.code}</td><td><strong>${o.plate}</strong></td><td>${o.vehicle}</td>
+            <td><span class="pill" style="background:${m.bg};color:${m.color}">${o.status}</span></td>
+            <td><input type="number" style="width:110px" value="${o.km||0}" onchange="syncKm('${o.id}', this.value)"></td>
+            <td><button class="btn btn-sm" onclick="navTo('ordenes')">Abrir</button></td></tr>`;
+        }).join("")}
+        </tbody></table></div></div>`;
+    }
+
+    function syncKm(orderId, km) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.km = Number(km || 0);
+      const cl = db.clients.find(x => x.plate === o.plate);
+      if (cl) cl.km = o.km;
+      saveDb();
+    }
+
+    function renderAgenda(c) {
+      c.innerHTML = `<div class="card"><div class="card-title"><span>Agenda Anual Sincronizada por Estado</span>
+        <button class="btn btn-primary" style="background:var(--accent)" onclick="openAgendaModal()">+ Nueva Cita</button></div>
+        ${db.agenda.map(a => {
+          const m = STATUS_META[a.status] || STATUS_META["Recepcionado"];
+          return `<div class="order-card" style="border-left-color:${m.color}">
+            <strong>${a.date}</strong> · <span class="pill" style="background:${m.bg};color:${m.color}">${a.status}</span>
+            <div style="margin-top:4px">${a.plate} — ${a.title}</div>
+          </div>`;
+        }).join("")}</div>`;
+    }
+
+    function openAgendaModal() {
+      openModal("Nueva Cita en Agenda", `
+        <form onsubmit="saveAgenda(event)">
+          <div class="field-row">
+            <div><label class="kpi-lbl">Fecha</label><input id="ag-date" type="date" value="${new Date().toISOString().slice(0,10)}" required></div>
+            <div><label class="kpi-lbl">Matrícula</label><input id="ag-plate" required></div>
+            <div><label class="kpi-lbl">Vehículo / Motivo</label><input id="ag-title" required></div>
+          </div>
+          <button class="btn btn-primary" style="background:var(--accent)">Guardar Cita</button>
+        </form>
+      `);
+    }
+
+    function saveAgenda(e) {
+      e.preventDefault();
+      db.agenda.push({
+        id: "ag-" + Date.now(),
+        date: document.getElementById("ag-date").value,
+        plate: document.getElementById("ag-plate").value.trim().toUpperCase(),
+        title: document.getElementById("ag-title").value.trim(),
+        status: "Recepcionado"
+      });
+      saveDb(); closeModal(); renderView();
+    }
+
+    function renderNotes(c) {
+      c.innerHTML = `<div class="card"><div class="card-title">Notas de Petición a Oficina</div>
+        <form onsubmit="addNote(event)" class="field-row">
+          <input id="note-plate" placeholder="Matrícula (ej. 4821KLM)" required>
+          <input id="note-text" placeholder="Recambio o consulta para oficina..." required>
+          <button class="btn btn-primary" style="background:var(--accent)">Enviar a Oficina</button>
+        </form>
+        ${db.notes.map(n => `<div class="order-card" style="border-left-color:${n.resolved ? "#10b981" : "#f59e0b"}">
+          <strong>${n.plate}</strong> · ${n.author} · <small>${n.createdAt}</small>
+          <div style="margin-top:4px">${n.text}</div>
+          ${isOffice() && !n.resolved ? `<button class="btn btn-sm" style="margin-top:8px" onclick="resolveNote('${n.id}')">Marcar resuelta</button>` : ""}
+        </div>`).join("")}</div>`;
+    }
+
+    function addNote(e) {
+      e.preventDefault();
+      db.notes.unshift({
+        id: "n-" + Date.now(),
+        plate: document.getElementById("note-plate").value.trim().toUpperCase(),
+        author: session.name,
+        text: document.getElementById("note-text").value.trim(),
+        createdAt: new Date().toLocaleString(),
+        resolved: false
+      });
+      saveDb(); renderView();
+    }
+
+    function resolveNote(id) {
+      const n = db.notes.find(x => x.id === id);
+      if (n) n.resolved = true;
+      saveDb(); renderView();
+    }
+
+    function renderTechnical(c) {
+      c.innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>📋 Informe Técnico de Diagnosis Mecánica (A4 / PDF)</span></div>
+          <div class="field-row">
+            <div><label class="kpi-lbl">Vehículo / Matrícula</label><input id="diag-plate" placeholder="Ej. 4821KLM"></div>
+            <div><label class="kpi-lbl">Kilómetros</label><input id="diag-km" type="number" placeholder="124500"></div>
+            <div><label class="kpi-lbl">Códigos DTC / Avería</label><input id="diag-dtc" placeholder="Ej. P0101, DTC22D277"></div>
+          </div>
+          <div class="field-row">
+            <div><label class="kpi-lbl">Observaciones de diagnosis</label><textarea id="diag-notes" rows="3" placeholder="Pruebas realizadas, presión, sensores, estado batería..."></textarea></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" style="background:var(--accent)" onclick="exportDiagnosisPdf()">Descargar Diagnosis PDF</button>
+            <button class="btn" onclick="printDiagnosisA4()">Imprimir Diagnosis A4</button>
+          </div>
+        </div>
+        `;
+      if (!true) {
+        const box = document.getElementById("body-zones-box");
+        const activeOrder = db.orders[0];
+        selectedBodyOrderId = activeOrder ? activeOrder.id : null;
+        const selected = activeOrder ? (activeOrder.zones || []) : [];
+        box.innerHTML = BODY_ZONES.map(z => `
+          <label class="zone-chip"><input type="checkbox" value="${z}" ${selected.includes(z) ? "checked" : ""} style="width:auto"> ${z}</label>
+        `).join("");
+      }
+    }
+
+    function saveBodyZonesToOrder() {
+      const o = db.orders.find(x => x.id === selectedBodyOrderId) || db.orders[0];
+      if (!o) return;
+      o.zones = [...document.querySelectorAll("#body-zones-box input:checked")].map(x => x.value);
+      saveDb();
+      alert("Zonas guardadas en la orden " + o.code);
+    }
+
+    function renderClients(c) {
+      c.innerHTML = `<div class="card"><div class="card-title">Cartera de Clientes</div>
+        <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>NIF</th><th>Teléfono</th><th>Matrícula</th><th>Vehículo</th><th>KM</th></tr></thead><tbody>
+        ${db.clients.map(cl => `<tr><td><strong>${cl.name}</strong></td><td>${cl.nif}</td><td>${cl.phone}</td><td>${cl.plate}</td><td>${cl.vehicle}</td><td>${cl.km}</td></tr>`).join("")}
+        </tbody></table></div></div>`;
+    }
+
+    function renderReferences(c) {
+      const sorted = [...db.references].sort((a,b) => a.brand.localeCompare(b.brand));
+      c.innerHTML = `<div class="card"><div class="card-title">Referencias (Marca 5 letras · Orden alfabético)</div>
+        <div class="table-wrap"><table><thead><tr><th>Marca</th><th>Referencia</th><th>Descripción</th><th>Precio (€)</th><th>Horas MO</th></tr></thead><tbody>
+        ${sorted.map(r => `<tr><td><strong>${r.brand.slice(0,5).toUpperCase()}</strong></td><td>${r.ref}</td><td>${r.desc}</td><td>${Number(r.price).toFixed(2)} €</td><td>${r.laborHours} h</td></tr>`).join("")}
+        </tbody></table></div></div>`;
+    }
+
+    function renderDocs(c) {
+      c.innerHTML = `<div class="card"><div class="card-title"><span>Presupuestos y Facturas (IVA fijo 21%)</span>
+        <button class="btn btn-primary" style="background:var(--accent)" onclick="openDocModal()">+ Nuevo Documento</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Número</th><th>Tipo</th><th>Fecha</th><th>Cliente</th><th>Total (IVA 21%)</th><th>Acciones</th></tr></thead><tbody>
+        ${db.docs.map(d => {
+          const tot = calcDocTotals(d);
+          return `<tr><td><strong>${d.number}</strong></td><td>${d.type}</td><td>${d.date}</td><td>${d.clientName}</td><td><strong>${tot.total.toFixed(2)} €</strong></td>
+            <td style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="printDocA4('${d.id}')">Imprimir A4</button>
+              <button class="btn btn-sm" onclick="downloadDocPdf('${d.id}')">Descargar PDF</button>
+            </td></tr>`;
+        }).join("")}
+        </tbody></table></div></div>`;
+    }
+
+    function calcDocTotals(d) {
+      let gross = 0, lineDisc = 0;
+      (d.lines || []).forEach(l => {
+        const sub = Number(l.qty || 0) * Number(l.price || 0);
+        const disc = sub * (Number(l.discountPct || 0) / 100);
+        gross += sub;
+        lineDisc += disc;
+      });
+      const globalDisc = Number(d.globalDiscountEur || 0);
+      const base = Math.max(0, gross - lineDisc - globalDisc);
+      const vat = base * VAT_RATE;
+      return { gross, discTotal: lineDisc + globalDisc, base, vat, total: base + vat };
+    }
+
+    function openDocModal() {
+      editorLines = [{ brand: "BOSCH", ref: "0986494", desc: "Recambio / MO", qty: 1, price: 50, discountPct: 0 }];
+      const opOpts = db.operators.map(op => `<option value="${op.id}">${op.name}</option>`).join("");
+      openModal("Nuevo Presupuesto / Factura", `
+        <form onsubmit="saveDoc(event)">
+          <div class="field-row">
+            <div><label class="kpi-lbl">Tipo</label><select id="doc-type"><option>Presupuesto</option><option>Factura</option></select></div>
+            <div><label class="kpi-lbl">Cliente</label><input id="doc-client" value="Javier Ruiz" required></div>
+            <div><label class="kpi-lbl">Matrícula</label><input id="doc-plate" value="4821KLM" required></div>
+            <div><label class="kpi-lbl">Operario</label><select id="doc-op">${opOpts}</select></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;">
+            <strong>Líneas (Marca · Ref · Descripción · Cant · Precio · Dto% · Importe)</strong>
+            <button type="button" class="btn btn-sm" onclick="addEditorLine()">+ Añadir línea</button>
+          </div>
+          <div class="table-wrap"><table class="doc-lines-table"><thead><tr><th>Marca</th><th>Ref</th><th>Descripción</th><th>Cant</th><th>Precio</th><th>Dto%</th><th>Importe</th></tr></thead><tbody id="doc-lines-body"></tbody></table></div>
+          <div class="field-row" style="margin-top:10px;">
+            <div><label class="kpi-lbl">Dto. global (€)</label><input id="doc-global-disc" type="number" step="0.01" value="0"></div>
+            <div><label class="kpi-lbl">Horas presupuestadas</label><input id="doc-budget-h" type="number" step="0.5" value="2"></div>
+          </div>
+          <button class="btn btn-primary" style="background:var(--accent)">Guardar Documento</button>
+        </form>
+      `);
+      renderEditorLines();
+    }
+
+    function addEditorLine() {
+      editorLines.push({ brand: "BOSCH", ref: "", desc: "", qty: 1, price: 0, discountPct: 0 });
+      renderEditorLines();
+    }
+
+    function renderEditorLines() {
+      const tb = document.getElementById("doc-lines-body");
+      if (!tb) return;
+      tb.innerHTML = editorLines.map((l, i) => {
+        const imp = Math.max(0, (l.qty * l.price) * (1 - (l.discountPct || 0) / 100));
+        return `<tr>
+          <td><input maxlength="5" value="${l.brand}" oninput="editorLines[${i}].brand=this.value.toUpperCase()"></td>
+          <td><input value="${l.ref}" oninput="editorLines[${i}].ref=this.value"></td>
+          <td><input value="${l.desc}" oninput="editorLines[${i}].desc=this.value"></td>
+          <td><input type="number" step="0.5" value="${l.qty}" oninput="editorLines[${i}].qty=Number(this.value);renderEditorLines()"></td>
+          <td><input type="number" step="0.01" value="${l.price}" oninput="editorLines[${i}].price=Number(this.value);renderEditorLines()"></td>
+          <td><input type="number" step="1" value="${l.discountPct}" oninput="editorLines[${i}].discountPct=Number(this.value);renderEditorLines()"></td>
+          <td><strong>${imp.toFixed(2)} €</strong></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function saveDoc(e) {
+      e.preventDefault();
+      const type = document.getElementById("doc-type").value;
+      const prefix = type === "Factura" ? "FAC" : "PRE";
+      db.docs.unshift({
+        id: "DOC-" + Date.now(),
+        type,
+        number: `${prefix}-2026-${String(db.docs.length + 1).padStart(3,"0")}`,
+        date: new Date().toISOString().slice(0,10),
+        clientName: document.getElementById("doc-client").value.trim(),
+        plate: document.getElementById("doc-plate").value.trim().toUpperCase(),
+        operatorId: document.getElementById("doc-op").value,
+        budgetedHours: Number(document.getElementById("doc-budget-h").value || 0),
+        globalDiscountEur: Number(document.getElementById("doc-global-disc").value || 0),
+        lines: structuredClone(editorLines)
+      });
+      saveDb(); closeModal(); renderView();
+    }
+
+    function renderOperators(c) {
+      c.innerHTML = `<div class="card"><div class="card-title"><span>Operarios y Credenciales de Acceso</span>
+        <button class="btn btn-primary" style="background:var(--accent)" onclick="openOperatorModal()">+ Nuevo Operario</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Código</th><th>Nombre</th><th>Especialidad</th><th>Tarifa/h</th><th>Usuario</th><th>Rol</th></tr></thead><tbody>
+        ${db.operators.map(op => {
+          const u = db.users.find(x => x.operatorId === op.id);
+          return `<tr><td>${op.code}</td><td><strong>${op.name}</strong></td><td>${op.specialty}</td><td>${op.targetRate} €</td><td>${u ? u.username : "—"}</td><td>${u ? u.role : "—"}</td></tr>`;
+        }).join("")}
+        </tbody></table></div></div>`;
+    }
+
+    function openOperatorModal() {
+      openModal("Nuevo Operario y Usuario", `
+        <form onsubmit="saveOperator(event)">
+          <div class="field-row">
+            <div><label class="kpi-lbl">Nombre</label><input id="op-name" required></div>
+            <div><label class="kpi-lbl">Especialidad</label><input id="op-spec" value="${APP_MODE==="mecanica" ? "Mecánica" : "Carrocería"}" required></div>
+            <div><label class="kpi-lbl">Tarifa/h (€)</label><input id="op-rate" type="number" value="48" required></div>
+          </div>
+          <div class="field-row">
+            <div><label class="kpi-lbl">Usuario acceso</label><input id="op-user" required></div>
+            <div><label class="kpi-lbl">Contraseña</label><input id="op-pass" value="1234" required></div>
+            <div><label class="kpi-lbl">Rol</label><select id="op-role"><option value="taller">taller</option><option value="oficina">oficina</option></select></div>
+          </div>
+          <button class="btn btn-primary" style="background:var(--accent)">Guardar Operario</button>
+        </form>
+      `);
+    }
+
+    function saveOperator(e) {
+      e.preventDefault();
+      const opId = "op-" + Date.now();
+      db.operators.push({
+        id: opId,
+        code: "OP0" + (db.operators.length + 1),
+        name: document.getElementById("op-name").value.trim(),
+        specialty: document.getElementById("op-spec").value.trim(),
+        targetRate: Number(document.getElementById("op-rate").value || 45),
+        active: true
+      });
+      db.users.push({
+        id: "u-" + Date.now(),
+        username: document.getElementById("op-user").value.trim().toLowerCase(),
+        password: document.getElementById("op-pass").value,
+        role: document.getElementById("op-role").value,
+        name: document.getElementById("op-name").value.trim(),
+        operatorId: opId
+      });
+      saveDb(); closeModal(); renderView();
+    }
+
+    function renderProduction(c) {
+      const bars = db.operators.map((op, i) => {
+        const orders = db.orders.filter(o => o.operatorId === op.id);
+        const bud = orders.reduce((s,o) => s + Number(o.budgetedHours||0), 0);
+        const real = orders.reduce((s,o) => s + getOrderWorkedHours(o), 0);
+        const diff = bud - real;
+        const hBud = Math.min(140, bud * 25);
+        const hReal = Math.min(140, real * 25);
+        const color = diff >= 0 ? "#16a34a" : "#dc2626";
+        const x = 60 + i * 180;
+        return `
+          <rect x="${x}" y="${170 - hBud}" width="34" height="${hBud}" fill="#94a3b8" rx="4"/>
+          <rect x="${x+40}" y="${170 - hReal}" width="34" height="${hReal}" fill="${color}" rx="4"/>
+          <text x="${x+37}" y="190" text-anchor="middle" font-size="12" fill="#0f172a">${op.name.split(" ")[0]}</text>
+          <text x="${x+37}" y="206" text-anchor="middle" font-size="11" fill="${color}">${diff>=0?"+":""}${diff.toFixed(1)}h</text>
+        `;
+      }).join("");
+      c.innerHTML = `<div class="card"><div class="card-title">Producción y Productividad (Presupuestadas gris vs. Fichadas verde/rojo)</div>
+        <div class="table-wrap"><svg viewBox="0 0 640 220" style="width:100%;max-width:640px;height:auto">
+          <line x1="30" y1="170" x2="620" y2="170" stroke="#cbd5e1" stroke-width="2"/>
+          ${bars}
+        </svg></div></div>`;
+    }
+
+    function renderConfig(c) {
+      c.innerHTML = `<div class="card"><div class="card-title">Datos del Taller (Sin IBAN) & Copias de Seguridad</div>
+        <form onsubmit="saveWorkshopConfig(event)">
+          <div class="field-row">
+            <div><label class="kpi-lbl">Nombre comercial</label><input id="ws-name" value="${db.workshop.name}" required></div>
+            <div><label class="kpi-lbl">CIF/NIF</label><input id="ws-cif" value="${db.workshop.cif}" required></div>
+            <div><label class="kpi-lbl">Teléfono</label><input id="ws-phone" value="${db.workshop.phone}" required></div>
+          </div>
+          <div class="field-row">
+            <div><label class="kpi-lbl">Dirección</label><input id="ws-addr" value="${db.workshop.address}" required></div>
+            <div><label class="kpi-lbl">Correo</label><input id="ws-email" value="${db.workshop.email}" required></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" style="background:var(--accent)">Guardar Datos</button>
+            <button type="button" class="btn" onclick="exportBackupJson()">Exportar Backup JSON</button>
+            <label class="btn" style="cursor:pointer">Importar Backup JSON <input type="file" accept=".json" style="display:none" onchange="importBackupJson(event)"></label>
+          </div>
+        </form></div>`;
+    }
+
+    function saveWorkshopConfig(e) {
+      e.preventDefault();
+      db.workshop.name = document.getElementById("ws-name").value.trim();
+      db.workshop.cif = document.getElementById("ws-cif").value.trim();
+      db.workshop.phone = document.getElementById("ws-phone").value.trim();
+      db.workshop.address = document.getElementById("ws-addr").value.trim();
+      db.workshop.email = document.getElementById("ws-email").value.trim();
+      saveDb(); alert("Datos del taller guardados.");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${STORAGE_KEY}_backup.json`;
+      a.click();
+    }
+
+    function importBackupJson(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        db = JSON.parse(r.result);
+        saveDb(); renderView(); alert("Backup restaurado.");
+      };
+      r.readAsText(f);
+    }
+
+    // Real A4 Printing via hidden iframe
+    function printHtmlA4(title, htmlBody) {
+      const frame = document.getElementById("print-frame");
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      doc.open();
+      doc.write(`<!doctype html><html><head><title>${title}</title><style>
+        @page { size: A4; margin: 12mm; }
+        body { font-family: Arial, sans-serif; color: #0f172a; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+        th { background: #f1f5f9; }
+      </style></head><body>${htmlBody}</body></html>`);
+      doc.close();
+      setTimeout(() => { frame.contentWindow.focus(); frame.contentWindow.print(); }, 150);
+    }
+
+    // Native offline binary PDF generator (%PDF-1.4)
+    function downloadSimplePdf(filename, lines) {
+      const esc = s => String(s).replace(/([()\\])/g, "\\$1");
+      let stream = "BT /F1 11 Tf 45 790 Td 15 TL\n";
+      lines.forEach(line => { stream += `(${esc(line)}) Tj T*\n`; });
+      stream += "ET";
+      const objs = [
+        "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj",
+        "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj",
+        "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj",
+        `4 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`,
+        "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj"
+      ];
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objs.forEach(o => { offsets.push(pdf.length); pdf += o + "\n"; });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objs.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      const blob = new Blob([pdf], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function printDocA4(id) {
+      const d = db.docs.find(x => x.id === id);
+      if (!d) return;
+      const tot = calcDocTotals(d);
+      const rows = (d.lines||[]).map(l => `<tr><td>${l.brand}</td><td>${l.ref}</td><td>${l.desc}</td><td>${l.qty}</td><td>${Number(l.price).toFixed(2)} €</td><td>${l.discountPct}%</td></tr>`).join("");
+      printHtmlA4(d.number, `
+        <h2>${db.workshop.name}</h2>
+        <div>CIF: ${db.workshop.cif} · ${db.workshop.address}</div>
+        <h3>${d.type} ${d.number} · Fecha: ${d.date}</h3>
+        <div>Cliente: <strong>${d.clientName}</strong> · Matrícula: <strong>${d.plate}</strong></div>
+        <table><thead><tr><th>Marca</th><th>Ref</th><th>Descripción</th><th>Cant</th><th>Precio</th><th>Dto%</th></tr></thead><tbody>${rows}</tbody></table>
+        <p style="margin-top:12px">Base Imponible: <strong>${tot.base.toFixed(2)} €</strong> · IVA (21%): <strong>${tot.vat.toFixed(2)} €</strong> · Total: <strong>${tot.total.toFixed(2)} €</strong></p>
+        <p style="font-size:10px;color:#475569">${db.workshop.footerNote}</p>
+      `);
+    }
+
+    function downloadDocPdf(id) {
+      const d = db.docs.find(x => x.id === id);
+      if (!d) return;
+      const tot = calcDocTotals(d);
+      const lines = [
+        db.workshop.name + " - CIF: " + db.workshop.cif,
+        d.type + " " + d.number + " | Fecha: " + d.date,
+        "Cliente: " + d.clientName + " | Matricula: " + d.plate,
+        "------------------------------------------------------------",
+        ...(d.lines||[]).map(l => `${l.brand} ${l.ref} | ${l.desc} | x${l.qty} | ${Number(l.price).toFixed(2)} EUR | Dto ${l.discountPct}%`),
+        "------------------------------------------------------------",
+        `Base Imponible: ${tot.base.toFixed(2)} EUR`,
+        `IVA (21%): ${tot.vat.toFixed(2)} EUR`,
+        `TOTAL: ${tot.total.toFixed(2)} EUR`,
+        db.workshop.footerNote
+      ];
+      downloadSimplePdf(`${d.number}.pdf`, lines);
+    }
+
+    function printOrderA4(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      printHtmlA4(o.code, `<h2>${db.workshop.name} — Orden ${o.code}</h2><p>Vehículo: ${o.vehicle} (${o.plate}) · Estado: ${o.status} · KM: ${o.km}</p><p>Presupuestadas: ${o.budgetedHours}h · Fichadas: ${getOrderWorkedHours(o)}h</p>`);
+    }
+
+    function downloadOrderPdf(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      downloadSimplePdf(`${o.code}.pdf`, [db.workshop.name, `Orden ${o.code} - ${o.plate} (${o.vehicle})`, `Estado: ${o.status} | KM: ${o.km}`, `Presupuestadas: ${o.budgetedHours} h | Fichadas: ${getOrderWorkedHours(o)} h`, o.notes || ""]);
+    }
+
+    function exportDiagnosisPdf() {
+      const plate = document.getElementById("diag-plate")?.value || "SIN-MAT";
+      const km = document.getElementById("diag-km")?.value || "0";
+      const dtc = document.getElementById("diag-dtc")?.value || "";
+      const notes = document.getElementById("diag-notes")?.value || "";
+      downloadSimplePdf(`Diagnosis_${plate}.pdf`, [db.workshop.name, `Informe ${(APP_MODE==="mecanica"?"Diagnosis Mecanica":"Peritacion Carroceria")}`, `Matricula: ${plate} | KM: ${km}`, `DTC/Observaciones: ${dtc}`, notes]);
+    }
+
+    function printDiagnosisA4() {
+      const plate = document.getElementById("diag-plate")?.value || "SIN-MAT";
+      const notes = document.getElementById("diag-notes")?.value || "";
+      printHtmlA4(`Diagnosis_${plate}`, `<h2>${db.workshop.name} — Informe Técnico</h2><p>Matrícula: ${plate}</p><p>${notes}</p>`);
+    }
+
+    function openLegalModal() {
+      openModal("Aviso Legal y RGPD", `<p><strong>${APP_NAME}</strong> cumple con el RGPD y LOPDGDD. Los datos de clientes, vehículos y facturación (IVA fijo 21%) se almacenan en el entorno del taller autorizado.</p>`);
+    }
+
+    function openOnboardingModal() {
+      openModal("Configuración Comercial Inicial", `<p>Puedes personalizar el nombre fiscal, CIF, dirección y copias de seguridad desde <strong>Oficina → Datos del Taller & Backup</strong> tras iniciar sesión con <code>oficina</code> / <code>1234</code>.</p>`);
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    }
+
+    (function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved && db.users.some(u => u.id === saved.userId)) {
+          session = saved;
+          enterApp();
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
